@@ -14,11 +14,14 @@
 
 (defn- chapter-topic [module-id text]
   {:id      module-id
-   :content (str "# " module-id "\n\n" text)})
+   :content (if (re-find #"^#\s+\S" text)
+              text
+              (str "# " module-id "\n\n" text))})
 
 (defn- section-topic [module-id {:keys [slug title body]}]
   {:id      (str module-id "#" slug)
-   :content (str "## " module-id "#" slug " — " title "\n\n" body)})
+   :content (str "## " module-id "#" slug " — " title "\n\n"
+                 (str/replace-first body #"^##\s+[^\n]*(?:\n|$)" ""))})
 
 (defn- strip-html-comments
   "Drops every `<!-- ... -->` block (including multiline ones, such as a

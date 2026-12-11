@@ -42,7 +42,6 @@ Feature: one heading per handbook topic
                  :marigold.charts {:local/root "/tmp/modules/marigold.charts"}}}
       """
 
-  @wip
   Scenario: a chapter that opens with its own title is shown under that title alone
     When isaac is run with "handbook marigold.galley"
     Then the stdout matches:
@@ -57,7 +56,6 @@ Feature: one heading per handbook topic
       | (?s)\A# marigold\.charts\n\n## Plotting a course\nSet |
     And the exit code is 0
 
-  @wip
   Scenario: a section is shown under one heading that carries its topic id and title
     When isaac is run with "handbook marigold.galley#lighting-the-stove"
     Then the stdout matches:

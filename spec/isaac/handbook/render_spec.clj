@@ -29,20 +29,22 @@
         (should-not-contain "marigold.bridge" toc))))
 
   (describe "a whole-chapter topic"
-    (it "returns the chapter's whole markdown, naming its module"
+    (it "keeps a chapter's own title after removing an opening authoring comment"
+      (let [chapter {:module-id "marigold.galley"
+                     :text "<!-- authoring note -->\n# marigold.galley — the ship's galley\n\nFeed the crew."}
+            out     (render/read-topics [chapter] ["marigold.galley"] nil)]
+        (should= "# marigold.galley — the ship's galley\n\nFeed the crew." out)))
+
+    (it "gives a chapter without a title its module id as a heading"
       (let [out (render/read-topics [charts-chapter] ["marigold.charts"] nil)]
-        (should-contain "marigold.charts" out)
-        (should-contain "Plotting a course" out)
-        (should-contain "Reading the sensors" out)
-        (should-contain "Sensor sweep returns empty" out))))
+        (should= (str "# marigold.charts\n\n" (:text charts-chapter)) out))))
 
   (describe "a chapter-section topic"
-    (it "returns just that section, with its Troubleshooting subsection"
+    (it "returns one topic heading with the section body and its nested subsection"
       (let [out (render/read-topics [charts-chapter] ["marigold.charts#plotting-a-course"] nil)]
-        (should-contain "marigold.charts" out)
-        (should-contain "Plotting a course" out)
-        (should-contain "No confirmed fix on record" out)
-        (should-not-contain "Reading the sensors" out))))
+        (should= (str "## marigold.charts#plotting-a-course — Plotting a course\n\n"
+                      "Marigold's nav computer resolves a course.\n\n"
+                      "### Troubleshooting\nNo confirmed fix on record.\n") out))))
 
   (describe "multiple topics"
     (it "come back concatenated in the order requested"
